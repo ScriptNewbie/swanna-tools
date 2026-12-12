@@ -48,8 +48,8 @@ const paths: Path[] = [
   {
     id: 5,
     streets: {
-      normal: "ul. Torowa od 84 do 66, ul. Semaforowa od końca do początku",
-      reversed: "ul. Semaforowa od końca do początku, ul. Torowa od 66 do 84",
+      normal: "ul. Torowa od 66 do 84, ul. Semaforowa od początku do końca",
+      reversed: "ul. Semaforowa od końca do początku, ul. Torowa od 84 do 66",
     },
     isLong: false,
   },
@@ -64,8 +64,8 @@ const paths: Path[] = [
   {
     id: 7,
     streets: {
-      normal: "ul. Kolejarzy nr parzyste od początku do nr 40",
-      reversed: "ul. Kolejarzy nr parzyste od nr 40 do początku",
+      normal: "ul. Kolejarzy nr parzyste od początku do końca",
+      reversed: "ul. Kolejarzy nr parzyste od końca do początku",
     },
     isLong: false,
   },
@@ -96,16 +96,6 @@ const paths: Path[] = [
     isLong: false,
   },
   {
-    id: 11,
-    streets: {
-      normal:
-        "ul. Cicha 13, 14 i 15, ul. Rudna 14, ul. Skośna od początku do Obwodnicy",
-      reversed:
-        "ul. Skośna od Obwodnicy do początku, ul. Rudna 14, ul. Cicha 15, 14 i 13",
-    },
-    isLong: false,
-  },
-  {
     id: 12,
     streets: {
       normal: "ul. Staszica od początku do nr 23",
@@ -117,9 +107,9 @@ const paths: Path[] = [
     id: 13,
     streets: {
       normal:
-        "ul. Daszyńskiego od końca do początku, ul. Ludowa i ul. Staszica nr 30, 29, 28, 27, 26, 25, 20",
+        "ul. Daszyńskiego od początku do końca, ul. Ludowa i ul. Staszica nr 31, 30, 29, 28, 27, 26, 25, 20",
       reversed:
-        "ul. Staszica nr 20, 25, 26, 27, 28, 29, 30, ul. Ludowa, ul. Daszyńskiego od początku do końca",
+        "ul. Staszica nr 20, 25, 26, 27, 28, 29, 30, 31, ul. Ludowa, ul. Daszyńskiego od końca do początku",
     },
     isLong: false,
   },
@@ -171,7 +161,7 @@ const paths: Path[] = [
     id: 19,
     streets: {
       normal: "ul. Skalna, ul. Gliwicka od końca (Rept śl.) do ul. Nowej",
-      reversed: "ul. Gliwicka od ul. Nowej w kierunku Rept śl., ul. Skalna",
+      reversed: "ul. Skalna, ul. Gliwicka od ul. Nowej w kierunku Rept śl.",
     },
     isLong: false,
   },
@@ -198,8 +188,10 @@ const paths: Path[] = [
   {
     id: 22,
     streets: {
-      normal: "ul. Konduktorska od początku do końca (bez szeregowców)",
-      reversed: "ul. Konduktorska od końca do początku (bez szeregowców)",
+      normal:
+        "ul. Konduktorska od początku do końca (bez szeregowców nr parzyste) oraz szeregowce nr nieparzyste",
+      reversed:
+        "ul. Konduktorska od końca do początku (bez szeregowców nr parzyste) oraz szeregowce nr nieparzyste",
     },
     isLong: false,
   },
@@ -212,18 +204,12 @@ const paths: Path[] = [
     isLong: false,
   },
   {
-    id: 24,
-    streets: {
-      normal: "ul. Konduktorska (szeregowce, nr nieparzyste)",
-      reversed: "ul. Konduktorska (szeregowce, nr nieparzyste) - odwrócona",
-    },
-    isLong: false,
-  },
-  {
     id: 25,
     streets: {
-      normal: "ul. Małgorzaty i Dolomitów",
-      reversed: "ul. Dolomitów i Małgorzaty",
+      normal:
+        "ul. Małgorzaty i Dolomitów, ul. Skośna od Obwodnicy do początku, ul. Rudna 14, ul. Cicha 15, 14 i 13",
+      reversed:
+        "ul. Cicha 13, 14 i 15, ul. Rudna 14, ul. Skośna od początku do Obwodnicy, ul. Dolomitów i Małgorzaty",
     },
     isLong: false,
   },

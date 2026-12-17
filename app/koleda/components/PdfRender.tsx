@@ -3,6 +3,7 @@ import { ScheduleEntry } from "../page";
 
 interface Props {
   schedule: ScheduleEntry[];
+  showMinistrants: boolean;
 }
 const days = [
   "Niedziela",
@@ -14,7 +15,7 @@ const days = [
   "Sobota",
 ];
 
-function PdfRender({ schedule }: Props) {
+function PdfRender({ schedule, showMinistrants }: Props) {
   return (
     <Flex
       display={schedule.length > 0 ? "flex" : "none"}
@@ -57,6 +58,15 @@ function PdfRender({ schedule }: Props) {
                   {scheduleEntry.path.streets[direction]}
                 </Text>
               </Td>
+              {showMinistrants && (
+                <Td border="solid rgba(0,0,0,0.2) 1px" fontSize="1rem">
+                  {scheduleEntry.ministrants.map((ministrant) => (
+                    <Text key={ministrant} whiteSpace="nowrap">
+                      {ministrant}
+                    </Text>
+                  ))}
+                </Td>
+              )}
             </Tr>
           );
         })}

@@ -4,6 +4,7 @@ import { Button, Flex } from "@chakra-ui/react";
 import DatePicker from "./DatePicker";
 import { Path } from "../paths";
 import { RepeatIcon } from "@chakra-ui/icons";
+import MinistrantPicker from "./MinistrantPicker";
 
 interface Props {
   scheduleEntry: ScheduleEntryType;
@@ -12,6 +13,11 @@ interface Props {
   onDateChange: (source: ScheduleEntryType, date: Date) => void;
   onDelete: (source: ScheduleEntryType) => void;
   onDirectionChange: (source: ScheduleEntryType) => void;
+  ministrants: string[];
+  onMinistrantsChange: (
+    source: ScheduleEntryType,
+    ministrants: string[],
+  ) => void;
 }
 function ScheduleEntry({
   scheduleEntry,
@@ -20,6 +26,8 @@ function ScheduleEntry({
   onDateChange,
   onDelete,
   onDirectionChange,
+  ministrants,
+  onMinistrantsChange,
 }: Props) {
   return (
     <Flex gap={2}>
@@ -37,6 +45,11 @@ function ScheduleEntry({
         onPathChange={(path: Path | null) => {
           onPathChange(scheduleEntry, path);
         }}
+      />
+      <MinistrantPicker
+        ministrants={ministrants}
+        selected={scheduleEntry.ministrants}
+        onChange={(selected) => onMinistrantsChange(scheduleEntry, selected)}
       />
       <Button
         onClick={() => {

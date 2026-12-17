@@ -4,18 +4,26 @@ import { RepeatIcon } from "@chakra-ui/icons";
 import { useState } from "react";
 import PathPicker from "./PathPicker";
 import DatePicker from "./DatePicker";
+import MinistrantPicker from "./MinistrantPicker";
 import { Path } from "../paths";
 
 interface Props {
   availablePaths: Path[];
   onAdd: (scheduleEntry: ScheduleEntry) => void;
   lastAddedDate: Date | null;
+  ministrants: string[];
 }
 
-function NewPathAdder({ availablePaths, onAdd, lastAddedDate }: Props) {
+function NewPathAdder({
+  availablePaths,
+  onAdd,
+  lastAddedDate,
+  ministrants,
+}: Props) {
   const [pickedPath, setPickedPath] = useState<Path | null>(null);
   const [pickedDate, setPickedDate] = useState<Date | null>(null);
   const [reversed, setReversed] = useState(false);
+  const [pickedMinistrants, setPickedMinistrants] = useState<string[]>([]);
 
   const defaultDate = lastAddedDate
     ? new Date(new Date(lastAddedDate).getTime() + 24 * 60 * 60 * 1000)
@@ -44,6 +52,11 @@ function NewPathAdder({ availablePaths, onAdd, lastAddedDate }: Props) {
           date={date}
           reverse={reversed}
         />
+        <MinistrantPicker
+          ministrants={ministrants}
+          selected={pickedMinistrants}
+          onChange={setPickedMinistrants}
+        />
         <Button
           onClick={() => {
             setReversed(!reversed);
@@ -60,7 +73,12 @@ function NewPathAdder({ availablePaths, onAdd, lastAddedDate }: Props) {
                 status: "error",
                 isClosable: true,
               });
-            onAdd({ date, path: pickedPath, reversed });
+            onAdd({
+              date,
+              path: pickedPath,
+              reversed,
+              ministrants: pickedMinistrants,
+            });
           }}
         >
           Dodaj

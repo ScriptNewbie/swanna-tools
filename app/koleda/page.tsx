@@ -1,5 +1,14 @@
 "use client";
-import { Box, Button, Fade, Flex, useToast } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Fade,
+  Flex,
+  FormControl,
+  FormLabel,
+  Switch,
+  useToast,
+} from "@chakra-ui/react";
 import { useState, useRef, useEffect } from "react";
 import NewPathAdder from "./components/EntryAdder";
 import ScheduleEntry from "./components/ScheduleEntry";
@@ -8,17 +17,67 @@ import { saveAs } from "file-saver";
 import { exportSchedule, importSchedule } from "./tools/exportImport";
 import "./App.css";
 import PdfRender from "./components/PdfRender";
+import MinistrantList from "./components/MinistrantList";
+
+const MINISTRANTS_KEY = "koleda-ministrants";
+const SHOW_MINISTRANTS_KEY = "koleda-show-ministrants";
 
 export interface ScheduleEntry {
   date: Date;
   path: Path;
   reversed: boolean;
+  ministrants: string[];
 }
 
 function App() {
   const toast = useToast();
   const [schedule, setSchedule] = useState<ScheduleEntry[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [ministrants, setMinistrants] = useState<string[]>([]);
+  const [showMinistrants, setShowMinistrants] = useState(true);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  // localStorage is only available on the client, so read it after mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(MINISTRANTS_KEY);
+      if (stored) setMinistrants(JSON.parse(stored));
+      const show = localStorage.getItem(SHOW_MINISTRANTS_KEY);
+      if (show !== null) setShowMinistrants(show === "true");
+    } catch {
+      // ignore corrupted storage
+    }
+    setSettingsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    localStorage.setItem(MINISTRANTS_KEY, JSON.stringify(ministrants));
+    localStorage.setItem(SHOW_MINISTRANTS_KEY, String(showMinistrants));
+  }, [ministrants, showMinistrants, settingsLoaded]);
+
+  const loadSchedule = (data: string) => {
+    const imported = importSchedule(data, setSchedule);
+    // make sure everyone assigned in the imported file is available for autocomplete
+    const names = imported.flatMap((entry) => entry.ministrants);
+    setMinistrants((current) => {
+      const missing = Array.from(new Set(names)).filter(
+        (name) => !current.includes(name),
+      );
+      if (missing.length === 0) return current;
+      return [...current, ...missing].sort((a, b) => a.localeCompare(b, "pl"));
+    });
+  };
+
+  const assignmentCounts = schedule.reduce<Record<string, number>>(
+    (counts, entry) => {
+      entry.ministrants.forEach((name) => {
+        counts[name] = (counts[name] ?? 0) + 1;
+      });
+      return counts;
+    },
+    {},
+  );
 
   const addEntryToSchedule = (scheduleEntry: ScheduleEntry) => {
     setSchedule([...schedule, scheduleEntry]);
@@ -57,6 +116,18 @@ function App() {
     );
   };
 
+  const handleMinistrantsChange = (
+    source: ScheduleEntry,
+    ministrants: string[],
+  ) => {
+    const newEntry = { ...source, ministrants };
+    setSchedule(
+      schedule.map((scheduleEntry) =>
+        scheduleEntry === source ? newEntry : scheduleEntry
+      )
+    );
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const promise = new Promise((resolve, reject) => {
       const file = e.target.files?.[0];
@@ -73,7 +144,7 @@ function App() {
           const data = event.target?.result;
 
           if (typeof data === "string") {
-            importSchedule(data, setSchedule);
+            loadSchedule(data);
             resolve("Schedule imported");
           } else {
             reject(new Error("Invalid data type"));
@@ -123,7 +194,7 @@ function App() {
               onClick={() => {
                 const schedule = localStorage.getItem("koleda-schedule");
                 if (schedule) {
-                  importSchedule(schedule, setSchedule);
+                  loadSchedule(schedule);
                   return toast({
                     title: "Udało się",
                     description: "Załadowano ostatnią wersję",
@@ -184,7 +255,26 @@ function App() {
               style={{ display: "none" }}
               onChange={handleFileChange}
             />
+            <FormControl display="flex" alignItems="center" width="auto">
+              <Switch
+                id="show-ministrants"
+                isChecked={showMinistrants}
+                onChange={() => setShowMinistrants(!showMinistrants)}
+              />
+              <FormLabel
+                htmlFor="show-ministrants"
+                marginBottom={0}
+                marginLeft={2}
+              >
+                Pokaż ministrantów na wydruku
+              </FormLabel>
+            </FormControl>
           </Flex>
+          <MinistrantList
+            ministrants={ministrants}
+            assignmentCounts={assignmentCounts}
+            onChange={setMinistrants}
+          />
           {schedule.map((scheduleEntry, index) => (
             <ScheduleEntry
               key={index}
@@ -194,6 +284,8 @@ function App() {
               onDateChange={handleDateChange}
               onDelete={handleDelete}
               onDirectionChange={handleDirectionChange}
+              ministrants={ministrants}
+              onMinistrantsChange={handleMinistrantsChange}
             />
           ))}
           <NewPathAdder
@@ -201,11 +293,12 @@ function App() {
             lastAddedDate={schedule[schedule.length - 1]?.date}
             availablePaths={getAvailablePaths()}
             onAdd={addEntryToSchedule}
+            ministrants={ministrants}
           />
         </Flex>
       </Box>
       <Fade in>
-        <PdfRender schedule={schedule} />
+        <PdfRender schedule={schedule} showMinistrants={showMinistrants} />
       </Fade>
     </>
   );

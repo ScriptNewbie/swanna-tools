@@ -5,10 +5,15 @@
 }
 
 td {
-  padding: 1rem !important;
+  /* scales with the table font size; equals 1rem at the default 1.3rem */
+  padding: calc(1em / 1.3) !important;
 }
 
 @media print {
+  #fontSize {
+    display: none !important;
+  }
+
   #program {
     display: none;
   }

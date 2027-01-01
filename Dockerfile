@@ -1,33 +1,15 @@
 # syntax=docker.io/docker/dockerfile:1
 
-# Pin node:24.22.3-alpine, the Node.js November 11, 2026 security release
-# (HTTP/2 and TLS). It also includes the October 21, 2026 fixes
-# (CVE-2026-111497 Brotli RCE and the other runtime CVEs). A floating
-# node:24-alpine tag can reuse a cached older layer. node:24.23.0-alpine
-# (pushed 2026-12-01) is inside the 7-day supply-chain window, so it is not
-# used. node:24.22.3-alpine is built FROM alpine:3.24; apk upgrade still
-# picks up later Alpine patches. Bundled npm is still 11.19.1, so install
-# npm 11.21.1 (first 11.x whose tree updates brace-expansion, undici,
-# postcss-selector-parser, and http-cache-semantics). npm 11.21.1 and
-# npm 12.2.1 still ship ip-address 10.7.2 (GHSA-rxp7-6hxx-x8q5 /
-# CVE-2026-111997, fixed in 10.7.4). socks and @npmcli/agent accept ^10.1.x.
-# The same npm tree ships undici 6.29.0 for node-gyp (^6.25.0). That copy is
-# affected by GHSA-xjj6-f33q-929c / CVE-2026-109869 and GHSA-4qv8-2p9j-2685 /
-# CVE-2026-109924, both fixed in 6.29.1. Node's own undici is 7.30.2
-# (process.versions.undici in 24.22.3); only the npm CLI copy needs this overlay.
-FROM node:24.22.3-alpine AS base
+# Pin node:24.24.0-alpine, the Node.js December 9, 2026 security release
+# (HTTP/2, TLS, crypto, and related runtime CVEs). A floating node:24-alpine
+# tag can reuse a cached older layer. The tag was pushed 2026-12-16.
+# node:24.24.0-alpine is built FROM alpine:3.25 and already ships npm 11.21.3
+# with ip-address 10.7.5 and undici 6.29.1, so the previous npm 11.21.1
+# install and the ip-address/undici overlays are no longer needed.
+# apk upgrade still picks up later Alpine patches for zlib and OpenSSL.
+FROM node:24.24.0-alpine AS base
 
-RUN apk add --no-cache --upgrade zlib libcrypto3 libssl3 \
- && npm install -g npm@11.21.1 \
- && npm pack ip-address@10.7.4 undici@6.29.1 --pack-destination /tmp \
- && rm -rf /usr/local/lib/node_modules/npm/node_modules/ip-address \
- && mkdir -p /usr/local/lib/node_modules/npm/node_modules/ip-address \
- && tar -xzf /tmp/ip-address-10.7.4.tgz -C /usr/local/lib/node_modules/npm/node_modules/ip-address --strip-components=1 \
- && rm -rf /usr/local/lib/node_modules/npm/node_modules/undici \
- && mkdir -p /usr/local/lib/node_modules/npm/node_modules/undici \
- && tar -xzf /tmp/undici-6.29.1.tgz -C /usr/local/lib/node_modules/npm/node_modules/undici --strip-components=1 \
- && rm -f /tmp/ip-address-10.7.4.tgz /tmp/undici-6.29.1.tgz \
- && node -e "const ip=require('/usr/local/lib/node_modules/npm/node_modules/ip-address/package.json').version; const u=require('/usr/local/lib/node_modules/npm/node_modules/undici'); const uv=require('/usr/local/lib/node_modules/npm/node_modules/undici/package.json').version; if (ip!=='10.7.4' || uv!=='6.29.1' || !u.fetch) { console.error('unexpected', ip, uv); process.exit(1); }"
+RUN apk add --no-cache --upgrade zlib libcrypto3 libssl3
 
 # Install dependencies only when needed
 FROM base AS deps
